@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte City Bank — Night Watch Judge &amp; Stress Inspector</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">BYTE CITY BANK</span>
+      <h1>Night Watch — Unified Engine &amp; Judge Suite</h1>
+    </div>
+    <div class="conn-bar">
+      <label for="backendUrl">Engine URL</label>
+      <input id="backendUrl" type="text" value="http://localhost:3000" placeholder="https://your-app.onrender.com" />
+      <button id="checkHealthBtn" class="btn secondary">Check /health</button>
+      <span id="healthStatus" class="status-pill warn"><span class="pulse-dot"></span> Connecting...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Metrics -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Checks Passed</div>
+        <div id="statChecks" class="stat-value">0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Concurrent Nights</div>
+        <div id="statNights" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg / Max Latency</div>
+        <div id="statLatency" class="stat-value">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">8s Timeout SLA</div>
+        <div id="statSla" class="stat-value ok-text">Ready</div>
+      </div>
+    </section>
+
+    <!-- Judge Multi-Night Stress Suite -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>1. Judge Multi-Night Test Suite (Concurrent Nights &amp; 9 Dimensions)</h2>
+          <p class="sub">Simulates parallel nights, rush-hour bursts, OOO waves, gap timeouts, analyst verdicts, freezes &amp; validation.</p>
+        </div>
+        <div class="actions-row">
+          <button id="runJudgeSuiteBtn" class="btn primary">
+            <span class="btn-text">Run Full Judge Suite (5 Parallel Nights)</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="judgeProgressWrap" class="progress-wrap hidden">
+        <div id="judgeProgressBar" class="progress-bar"></div>
+      </div>
+
+      <div id="dimensionPills" class="dim-pills"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Night / Dimension</th>
+              <th>Session ID</th>
+              <th>Events</th>
+              <th>Passed</th>
+              <th>Max Latency</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="judgeBody">
+            <tr><td colspan="6" class="empty">Click "Run Full Judge Suite" to simulate concurrent hidden nights.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Single Night Replay with Drag & Drop Upload Animation -->
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Night JSON Upload &amp; Replay (Night 0 / Custom JSON)</h2>
+        <div class="actions-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="autoRunToggle" checked />
+            <span>Auto-run on upload</span>
+          </label>
+          <button id="loadNight0Btn" class="btn secondary">Load Night 0 (P-03)</button>
+          <button id="runNightBtn" class="btn primary" disabled>Run Night (with OOO)</button>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone">
+        <input id="nightFileInput" type="file" accept=".json" hidden />
+        <div class="drop-icon">📂</div>
+        <div class="drop-text">
+          <strong>Drag &amp; drop a Night JSON file here</strong> or <span class="link-text">browse file</span>
+        </div>
+        <div id="uploadProgressWrap" class="progress-wrap hidden">
+          <div id="uploadProgressBar" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div id="nightSummary" class="summary-bar">
+        Auto-connecting to backend... Load Night 0 or drop a Night JSON file to start.
+      </div>
+
+      <div class="table-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Type</th>
+              <th>Wave</th>
+              <th>HTTP</th>
+              <th>Decision</th>
+              <th>Reason Codes</th>
+              <th>Matched Rules</th>
+              <th>Balance After</th>
+              <th>Facts</th>
+              <th>Match</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr><td colspan="10" class="empty">No deliveries executed yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Manual Event Sender -->
+    <section class="card grid-2">
+      <div>
+        <div class="card-header">
+          <h2>3. Manual Event Sender (POST /decide)</h2>
+          <select id="templateSelect">
+            <option value="SESSION_START">SESSION_START</option>
+            <option value="LOGIN">LOGIN (failed)</option>
+            <option value="SIM_SWAP">SIM_SWAP</option>
+            <option value="RULES_UPDATE">RULES_UPDATE</option>
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="ANALYST_VERDICT">ANALYST_VERDICT</option>
+            <option value="SESSION_END">SESSION_END</option>
+          </select>
+        </div>
+        <textarea id="eventPayload" rows="15" spellcheck="false"></textarea>
+        <div class="actions-row mt-12">
+          <button id="sendEventBtn" class="btn primary">Send to POST /decide</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-header">
+          <h2>Response Inspector</h2>
+          <span id="manualHttpBadge" class="status-pill unknown">—</span>
+        </div>
+        <pre id="manualResponse" class="json-out">{ "info": "Send an event to inspect the response." }</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
