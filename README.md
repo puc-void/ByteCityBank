@@ -2,6 +2,13 @@
 
 Real-time fraud detection rule engine and unified simulator UI built for **RUET CSE Fest 2K27 — Byte City AI Hackathon (Mission 01: Night Watch)**.
 
+## Live Hosted Service
+
+- **Base URL (Submission):** `https://bytecitybank-0oc8.onrender.com`
+- **Unified Web UI:** https://bytecitybank-0oc8.onrender.com/
+- **Health Check:** https://bytecitybank-0oc8.onrender.com/health (`{"status":"ok"}`)
+- **Decision Endpoint:** `POST https://bytecitybank-0oc8.onrender.com/decide`
+
 ---
 
 ## Architecture & Project Structure
@@ -120,10 +127,10 @@ npm run test:suite
 
 ## Testing with the Unified UI & `curl`
 
-### Using the Browser UI (`http://localhost:3000/`)
+### Using the Browser UI (`http://localhost:3000/` or `https://bytecitybank-0oc8.onrender.com/`)
 
 1. **Auto-Connect & Health Check:**
-   - Open `http://localhost:3000/` (or your deployed HTTPS URL).
+   - Open `https://bytecitybank-0oc8.onrender.com/` (or `http://localhost:3000/` locally).
    - The **Engine URL** auto-detects the current host and pings `/health` on load, turning the status badge green (`OK (..ms)`).
 
 2. **Run the Judge Multi-Night Stress Suite:**
@@ -212,13 +219,16 @@ npm run test:suite
         }
         ```
 
-### Using `curl`
+### Using `curl` (Live or Local)
 ```bash
-# Health check
+# Health check (live hosted URL)
+curl https://bytecitybank-0oc8.onrender.com/health
+
+# Health check (local)
 curl http://localhost:3000/health
 
-# Start a session (seq: 1)
-curl -X POST http://localhost:3000/decide \
+# Start a session (seq: 1) against live URL
+curl -X POST https://bytecitybank-0oc8.onrender.com/decide \
   -H "Content-Type: application/json" \
   -d '{
     "session_id": "S-DEMO",
@@ -239,14 +249,16 @@ curl -X POST http://localhost:3000/decide \
 
 ---
 
-## Deployment Guide (Render / Railway / Koyeb)
+## Deployment Guide (Render)
 
 1. Push the repository to GitHub (`main` branch).
-2. Create a new **Web Service** connected to your repository:
+2. Create a new **Web Service** on Render connected to your repository:
    - **Root Directory:** `backend`
    - **Build Command:** `npm install && npm run build`
    - **Start Command:** `npm start`
    - **Environment Variables (optional):** `GEMINI_API_KEY`
-3. Once deployed, verify `https://<your-service-url>/health` returns `{"status":"ok"}`.
-4. Submit `https://<your-service-url>` (without trailing slash) in the hackathon submission form.
-5. *(Recommended for free-tier hosting)* Set up a 10-minute ping on `/health` via UptimeRobot to keep the instance warm during the 48-hour evaluation window.
+3. Verify the live deployment:
+   - `GET https://bytecitybank-0oc8.onrender.com/health` returns `{"status":"ok"}`.
+   - `GET https://bytecitybank-0oc8.onrender.com/` opens the Unified Judge & Stress Inspector UI.
+4. Submit `https://bytecitybank-0oc8.onrender.com` (without trailing slash) in the hackathon submission form.
+5. *(Recommended for free-tier hosting)* Set up a 10-minute ping on `https://bytecitybank-0oc8.onrender.com/health` via UptimeRobot to keep the instance warm during the 48-hour evaluation window.
