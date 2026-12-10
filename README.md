@@ -121,10 +121,96 @@ npm run test:suite
 ## Testing with the Unified UI & `curl`
 
 ### Using the Browser UI (`http://localhost:3000/`)
-1. On load, the top bar automatically pings `/health` and shows live latency.
-2. **Judge Multi-Night Suite:** Click **"Run Full Judge Suite (5 Parallel Nights)"** to concurrently test Night 0, Rush Hour mutex concurrency, OOO timeout + idempotency, Ledger + Hold Capacity + Analyst Verdict, and 400 Validation.
-3. **Night JSON Upload & Replay:** Drag & drop any Night JSON file (or click **"Load Night 0 (P-03)"**) to replay deliveries with OOO wave simulation and inspect per-field `PASS`/`FAIL` results.
-4. **Manual Event Sender:** Select an event template (`SESSION_START`, `TRANSFER`, `ANALYST_VERDICT`, etc.) and send it directly to `POST /decide`.
+
+1. **Auto-Connect & Health Check:**
+   - Open `http://localhost:3000/` (or your deployed HTTPS URL).
+   - The **Engine URL** auto-detects the current host and pings `/health` on load, turning the status badge green (`OK (..ms)`).
+
+2. **Run the Judge Multi-Night Stress Suite:**
+   - Click **"Run Full Judge Suite (5 Parallel Nights)"** to concurrently test Night 0 (OOO + Rules), Rush Hour (10 concurrent transfers), OOO timeout + `STALE_SEQ` + Idempotency, Ledger + `HOLD_CAPACITY_EXCEEDED` + `ANALYST_VERDICT`, and 400 Validation.
+   - Live scoreboard cards display **Checks Passed**, **Concurrent Nights**, **Avg / Max Latency**, and **8s Timeout SLA**.
+
+3. **Upload & Load a Night JSON File:**
+   - **Load Night 0:** Click **"Load Night 0 (P-03)"** to load the official practice night with a fresh `session_id`.
+   - **Upload Any Night JSON:** Drag & drop a `.json` file (such as `Night_Watch_Night_0.json`) into the **Drag & drop** box (or click it to browse). An animated progress bar parses the file and shows a confirmation toast.
+   - **Auto-run & Results:** With **"Auto-run on upload"** checked, the night executes immediately (including concurrent OOO waves). Otherwise, click **"Run Night (with OOO)"**. The table shows `Seq`, `Type`, `Wave`, `HTTP`, `Decision`, `Reason Codes`, `Matched Rules`, `Balance After`, `Facts`, and `PASS`/`FAIL`.
+
+4. **Manual Input & Output (`POST /decide`):**
+   - Under **3. Manual Event Sender (POST /decide)**, pick a template from the dropdown (`SESSION_START`, `LOGIN`, `SIM_SWAP`, `RULES_UPDATE`, `TRANSFER`, `ANALYST_VERDICT`, `SESSION_END`) or paste your own JSON payload into the editor.
+   - Click **"Send to POST /decide"**. The **Response Inspector** on the right displays the HTTP status badge, latency (`ms`), and formatted JSON output (`decision`, `reason_codes`, `matched_rules`, `balance_after`, `facts`, `explanation`, or `error`).
+   - **Quick Manual Sequence Example** (paste sequentially using `session_id: "S-MAN-1"`):
+     1. **SESSION_START (`seq: 1`)** -> returns `200 ACK` (opens account `A-101` with balance `80000` and rule `R-ATO-01`):
+        ```json
+        {
+          "session_id": "S-MAN-1",
+          "seq": 1,
+          "type": "SESSION_START",
+          "ts": "2026-12-10T22:30:00+06:00",
+          "received_at": "2026-12-10T22:30:00+06:00",
+          "config": {
+            "night_start": "2026-12-10T22:30:00+06:00",
+            "night_end": "2026-12-11T04:00:00+06:00",
+            "hold_capacity_per_hour": 5,
+            "gap_timeout_ms": 1500,
+            "accounts": [{ "account_id": "A-101", "customer_id": "C-101", "balance": 80000 }],
+            "rules": {
+              "version": "R-1",
+              "default": { "decision": "APPROVE", "reason": "NONE" },
+              "rules": [
+                {
+                  "id": "R-ATO-01",
+                  "priority": 10,
+                  "enabled": true,
+                  "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, then hold it for the analysts as an account takeover, and keep checking the rest."
+                }
+              ]
+            }
+          }
+        }
+        ```
+     2. **SIM_SWAP (`seq: 2`)** -> returns `200 ACK`:
+        ```json
+        {
+          "session_id": "S-MAN-1",
+          "seq": 2,
+          "type": "SIM_SWAP",
+          "ts": "2026-12-10T22:45:00+06:00",
+          "received_at": "2026-12-10T22:45:02+06:00",
+          "customer": {
+            "id": "C-101", "segment": "SALARIED", "age_band": "26-35",
+            "account_age_days": 900, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"
+          }
+        }
+        ```
+     3. **TRANSFER (`seq: 3`)** -> returns `200 HOLD` with `balance_after: 65000`:
+        ```json
+        {
+          "session_id": "S-MAN-1",
+          "seq": 3,
+          "type": "TRANSFER",
+          "ts": "2026-12-10T23:00:00+06:00",
+          "received_at": "2026-12-10T23:00:01+06:00",
+          "customer": {
+            "id": "C-101", "segment": "SALARIED", "age_band": "26-35",
+            "account_age_days": 900, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"
+          },
+          "account_id": "A-101", "amount": 15000, "rail": "NPSB", "device_id": "D-99", "geo": "Rajshahi",
+          "counterparty": { "account_id": "X-555", "bank": "City Bank", "name": "Unknown Trader", "first_seen": null },
+          "memo": "urgent payment"
+        }
+        ```
+     4. **ANALYST_VERDICT (`seq: 4`)** -> returns `200 ACK` (releases the `15000` hold back to `80000`):
+        ```json
+        {
+          "session_id": "S-MAN-1",
+          "seq": 4,
+          "type": "ANALYST_VERDICT",
+          "ts": "2026-12-10T23:05:00+06:00",
+          "received_at": "2026-12-10T23:05:00+06:00",
+          "ref_seq": 3,
+          "verdict": "FRAUD"
+        }
+        ```
 
 ### Using `curl`
 ```bash
