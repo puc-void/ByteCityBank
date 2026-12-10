@@ -1,0 +1,60 @@
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "vicecity";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #17151e;
+  --color-base-200: #211b28;
+  --color-base-300: #292330;
+  --color-base-content: #f8f2ee;
+
+  --color-primary: #ff6b9d;
+  --color-primary-content: #17151e;
+  --color-secondary: #55dde0;
+  --color-secondary-content: #17151e;
+  --color-accent: #9b83cf;
+  --color-accent-content: #17151e;
+  --color-neutral: #302a36;
+  --color-neutral-content: #f8f2ee;
+
+  --color-info: #55dde0;
+  --color-info-content: #17151e;
+  --color-success: #43c99a;
+  --color-success-content: #17151e;
+  --color-warning: #f3b85d;
+  --color-warning-content: #17151e;
+  --color-error: #ef6475;
+  --color-error-content: #17151e;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.625rem;
+  --border: 1px;
+}
+
+:root {
+  --vc-bg-main: #17151e;
+  --vc-bg-sidebar: #211b28;
+  --vc-bg-card: #292330;
+  --vc-bg-elevated: #302a36;
+  --vc-border: #3d3446;
+  --vc-border-subtle: rgba(185, 170, 181, 0.14);
+
+  --vc-text-primary: #f8f2ee;
+  --vc-text-secondary: #b9aab5;
+  --vc-text-muted: #887d8a;
+
+  --vc-pink: #ff6b9d;
+  --vc-hot-pink: #f45b91;
+  --vc-cyan: #55dde0;
+  --vc-orange: #ff9b71;
+  --vc-purple: #9b83cf;
+
+  --vc-approve: #43c99a;
+  --vc-hold: #f3b85d;
+  --vc-decline: #ef6475;
+  --vc-ack: #55dde0;
+}
