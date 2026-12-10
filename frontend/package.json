@@ -1,0 +1,10 @@
+{
+  "name": "night-watch-frontend",
+  "version": "1.0.0",
+  "description": "Byte City Bank - Night Watch Simulator & Inspector UI",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}
+

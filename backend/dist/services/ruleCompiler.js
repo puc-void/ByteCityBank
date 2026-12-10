@@ -281,18 +281,40 @@ function matchFactKeyword(clause) {
         return 'event.customer.account_age_days';
     if (/last active|inactive/.test(c))
         return 'event.customer.last_active_days';
+    if (/average monthly outgoing/.test(c))
+        return 'event.customer.avg_monthly_out';
+    if (/usual city or district|home geo/.test(c))
+        return 'event.customer.home_geo';
     if (/merchant.*country/.test(c))
         return 'event.merchant.country';
-    if (/merchant.*category/.test(c))
+    if (/merchant.*category|what the merchant sells/.test(c))
         return 'event.merchant.category';
+    if (/the merchant\b/.test(c))
+        return 'event.merchant.id';
     if (/entry mode|online|pos/.test(c))
         return 'event.entry_mode';
-    if (/biller category/.test(c))
+    if (/biller category|kind of bill/.test(c))
         return 'event.biller_category';
+    if (/source country|remittance came from/.test(c))
+        return 'event.source_country';
+    if (/who paid the salary/.test(c))
+        return 'event.source';
     if (/payee.*bank/.test(c))
         return 'event.counterparty.bank';
     if (/payee.*name/.test(c))
         return 'event.counterparty.name';
+    if (/payee.*account/.test(c))
+        return 'event.counterparty.account_id';
+    if (/mfs agent|agent/.test(c))
+        return 'event.agent_id';
+    if (/card used|the card\b/.test(c))
+        return 'event.card_id';
+    if (/reset method/.test(c))
+        return 'event.method';
+    if (/device before/.test(c))
+        return 'event.old_device_id';
+    if (/device after/.test(c))
+        return 'event.new_device_id';
     if (/device/.test(c))
         return 'event.device_id';
     if (/geo|city|district/.test(c))
@@ -344,9 +366,9 @@ function parseLeafCondition(clause) {
         const val = Number(m?.[1] ?? m?.[2]);
         return { fact, op: 'gte', value: val };
     }
-    if (/(-?\d+)\s*(?:taka|minutes|minute|days)?\s*(?:ago\s+)?or less|no more than\s+(-?\d+)/i.test(lower)) {
-        const m = /(-?\d+)\s*(?:taka|minutes|minute|days)?\s*(?:ago\s+)?or less|no more than\s+(-?\d+)/i.exec(lower);
-        const val = Number(m?.[1] ?? m?.[2]);
+    if (/(-?\d+)\s*(?:taka|minutes|minute|days)?\s*(?:ago\s+)?or less|no more than\s+(-?\d+)|at most\s+(-?\d+)/i.test(lower)) {
+        const m = /(-?\d+)\s*(?:taka|minutes|minute|days)?\s*(?:ago\s+)?or less|no more than\s+(-?\d+)|at most\s+(-?\d+)/i.exec(lower);
+        const val = Number(m?.[1] ?? m?.[2] ?? m?.[3]);
         return { fact, op: 'lte', value: val };
     }
     if (/more than\s+(-?\d+)/i.test(lower)) {

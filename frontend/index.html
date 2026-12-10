@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte City Bank — Night Watch Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">BYTE CITY BANK</span>
+      <h1>Night Watch — Fraud Engine Inspector</h1>
+    </div>
+    <div class="conn-bar">
+      <label for="backendUrl">Backend URL</label>
+      <input id="backendUrl" type="text" value="http://localhost:3000" placeholder="https://your-backend.onrender.com" />
+      <button id="checkHealthBtn" class="btn secondary">Check /health</button>
+      <span id="healthStatus" class="status-pill unknown">Not checked</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Night Runner (Replay &amp; Grader Diff)</h2>
+        <div class="actions-row">
+          <button id="loadNight0Btn" class="btn secondary">Load Night 0 (P-03)</button>
+          <label class="btn secondary file-btn">
+            Upload Night JSON
+            <input id="nightFileInput" type="file" accept=".json" hidden />
+          </label>
+          <button id="runNightBtn" class="btn primary" disabled>Run Full Night (with OOO)</button>
+        </div>
+      </div>
+
+      <div id="nightSummary" class="summary-bar">
+        Load Night 0 or upload a night JSON file to simulate deliveries against your backend.
+      </div>
+
+      <div class="table-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Type</th>
+              <th>Wave</th>
+              <th>HTTP</th>
+              <th>Decision</th>
+              <th>Reason Codes</th>
+              <th>Matched Rules</th>
+              <th>Balance After</th>
+              <th>Facts</th>
+              <th>Match</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr><td colspan="10" class="empty">No deliveries executed yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card grid-2">
+      <div>
+        <div class="card-header">
+          <h2>2. Manual Event Sender (POST /decide)</h2>
+          <select id="templateSelect">
+            <option value="SESSION_START">SESSION_START</option>
+            <option value="LOGIN">LOGIN (failed)</option>
+            <option value="SIM_SWAP">SIM_SWAP</option>
+            <option value="RULES_UPDATE">RULES_UPDATE</option>
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="ANALYST_VERDICT">ANALYST_VERDICT</option>
+            <option value="SESSION_END">SESSION_END</option>
+          </select>
+        </div>
+        <textarea id="eventPayload" rows="16" spellcheck="false"></textarea>
+        <div class="actions-row mt-12">
+          <button id="sendEventBtn" class="btn primary">Send to POST /decide</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-header">
+          <h2>Response Inspector</h2>
+          <span id="manualHttpBadge" class="status-pill unknown">—</span>
+        </div>
+        <pre id="manualResponse" class="json-out">{ "info": "Send an event to inspect the response." }</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
